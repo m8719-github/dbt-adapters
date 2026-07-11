@@ -433,9 +433,7 @@ class TestSparkAdapter(unittest.TestCase):
         adapter = SparkAdapter(self.target_http, get_context("spawn"))
         # fine
         adapter.Relation.create(schema="different", identifier="table")
-        with self.assertRaises(DbtRuntimeError):
-            # not fine - database set
-            adapter.Relation.create(database="something", schema="different", identifier="table")
+        adapter.Relation.create(database="something", schema="different", identifier="table")
 
     def test_profile_with_database(self):
         profile = {
@@ -455,8 +453,7 @@ class TestSparkAdapter(unittest.TestCase):
             },
             "target": "test",
         }
-        with self.assertRaises(DbtRuntimeError):
-            config_from_parts_or_dicts(self.base_project_cfg, profile)
+        config_from_parts_or_dicts(self.base_project_cfg, profile)
 
     def test_profile_with_cluster_and_sql_endpoint(self):
         profile = {

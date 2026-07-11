@@ -209,6 +209,7 @@ class SparkAdapter(SQLAdapter):
         self,
         row_list: "agate.Table",
         relation_info_func: Callable[["agate.Row"], RelationInfo],
+        database: Optional[str] = None,
     ) -> List[BaseRelation]:
         """Aggregate relations with format metadata included."""
         relations = []
@@ -225,6 +226,7 @@ class SparkAdapter(SQLAdapter):
             is_iceberg: bool = "Provider: iceberg" in information
 
             relation: BaseRelation = self.Relation.create(
+                database=database,
                 schema=_schema,
                 identifier=name,
                 type=rel_type,
@@ -249,6 +251,7 @@ class SparkAdapter(SQLAdapter):
             return self._build_spark_relation_list(
                 row_list=show_table_extended_rows,
                 relation_info_func=self._get_relation_information,
+                database=schema_relation.database,
             )
         except DbtRuntimeError as e:
             errmsg = getattr(e, "msg", "")

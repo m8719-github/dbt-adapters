@@ -294,7 +294,11 @@
 
 {% macro spark__list_relations_without_caching(relation) %}
   {% call statement('list_relations_without_caching', fetch_result=True) -%}
-    show table extended in {{ relation.schema }} like '*'
+    {% if relation.database %}
+      show table extended in {{ relation.database }}.{{ relation.schema }} like '*'
+    {% else %}
+      show table extended in {{ relation.schema }} like '*'
+    {% endif %}
   {% endcall %}
 
   {% do return(load_result('list_relations_without_caching').table) %}
@@ -305,7 +309,11 @@
   {#-- V2 iceberg tables #}
   {#-- https://issues.apache.org/jira/browse/SPARK-33393 #}
   {% call statement('list_relations_without_caching_show_tables', fetch_result=True) -%}
-    show tables in {{ schema_relation.schema }} like '*'
+    {% if schema_relation.database %}
+      show tables in {{ schema_relation.database }}.{{ schema_relation.schema }} like '*'
+    {% else %}
+      show tables in {{ schema_relation.schema }} like '*'
+    {% endif %}
   {% endcall %}
 
   {% do return(load_result('list_relations_without_caching_show_tables').table) %}
@@ -347,11 +355,6 @@
     drop {{ relation.type }} if exists {{ relation }}
   {%- endcall %}
 {% endmacro %}
-
-
-{% macro spark__generate_database_name(custom_database_name=none, node=none) -%}
-  {% do return(None) %}
-{%- endmacro %}
 
 {% macro spark__persist_docs(relation, model, for_relation, for_columns) -%}
   {% if for_columns and config.persist_column_docs() and model.columns %}

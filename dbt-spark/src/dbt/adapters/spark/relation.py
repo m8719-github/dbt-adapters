@@ -4,8 +4,6 @@ from dataclasses import dataclass, field
 from dbt.adapters.base.relation import BaseRelation, Policy
 from dbt.adapters.events.logging import AdapterLogger
 
-from dbt_common.exceptions import DbtRuntimeError
-
 logger = AdapterLogger("Spark")
 
 Self = TypeVar("Self", bound="BaseRelation")
@@ -20,7 +18,7 @@ class SparkQuotePolicy(Policy):
 
 @dataclass
 class SparkIncludePolicy(Policy):
-    database: bool = False
+    database: bool = True
     schema: bool = True
     identifier: bool = True
 
@@ -36,15 +34,3 @@ class SparkRelation(BaseRelation):
     # TODO: make this a dict everywhere
     information: Optional[str] = None
     require_alias: bool = False
-
-    def __post_init__(self) -> None:
-        if self.database != self.schema and self.database:
-            raise DbtRuntimeError("Cannot set database in spark!")
-
-    def render(self) -> str:
-        if self.include_policy.database and self.include_policy.schema:
-            raise DbtRuntimeError(
-                "Got a spark relation with schema and database set to "
-                "include, but only one can be set"
-            )
-        return super().render()
